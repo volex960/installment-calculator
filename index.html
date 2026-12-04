@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3a8a">
+<title>حاسبة الأقساط والتمويل</title>
+<meta name="description" content="احسب القسط الشهري وإجمالي الفائدة قبل ما تاخد تمويل">
+<style>:root{--accent:#1f3a8a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f4f6fa;color:#1b2233;line-height:1.65}
+header{background:var(--accent);color:#fff;padding:22px 16px;text-align:center}header h1{margin:0;font-size:1.45rem}header p{margin:6px 0 0;opacity:.92;font-size:.95rem}
+main{max-width:520px;margin:0 auto;padding:14px 14px 30px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 6px #0001;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:.95rem;margin:10px 0 6px}
+input,select{width:100%;padding:13px;border:1.5px solid #cfd6e6;border-radius:12px;font-size:1rem;font-family:inherit;background:#fff}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:1.05rem;font-weight:700;margin-top:14px;cursor:pointer;font-family:inherit}
+button.sec{background:#eceff7;color:var(--accent);margin-top:8px}
+.out{font-size:1rem}.out div{padding:9px 0;border-bottom:1px solid #eef1f7;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.out div:last-child{border-bottom:0}.out b{font-size:1.15rem;color:var(--accent);direction:ltr;display:inline-block}
+.note{font-size:.85rem;color:#5a6480;margin:6px 0 0}
+.ad-slot{display:none}.ad-slot.on{display:block;width:100%;max-width:420px;overflow:hidden;margin:14px auto;min-height:60px;text-align:center}
+footer{text-align:center;padding:16px 0 28px}footer a{color:#8892a8;font-size:.85rem;text-decoration:none}
+</style></head><body>
+<header><h1 data-cms="title">حاسبة الأقساط والتمويل</h1><p data-cms="subtitle">احسب القسط الشهري وإجمالي الفائدة قبل ما تاخد تمويل</p></header>
+<div class="ad-slot" data-slot="top"></div>
+<main>
+<div class="card">
+<label>مبلغ التمويل (جنيه)</label><input id="amount" type="number" inputmode="decimal" min="0" placeholder="مثال: 100000">
+<label>دفعة أولى (اختياري)</label><input id="down" type="number" inputmode="decimal" min="0" placeholder="0">
+<label>نسبة الفائدة السنوية %</label><input id="rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثال: 18">
+<label>المدة (شهور)</label><input id="months" type="number" inputmode="numeric" min="1" placeholder="مثال: 24">
+<button id="go">احسب القسط</button>
+<button class="sec" id="clr">مسح</button>
+</div>
+<div class="card"><h2 style="margin:0 0 6px;font-size:1.1rem">النتيجة</h2><div class="out" id="out"><p class="note">اكتب الأرقام واضغط احسب.</p></div></div>
+<div class="ad-slot" data-slot="mid"></div>
+<p class="note" data-cms="note">الأرقام تقديرية على طريقة الفائدة الثابتة الشهرية. اسأل البنك أو الشركة عن جدول السداد الفعلي والمصاريف الإدارية قبل التوقيع.</p>
+<div class="ad-slot" data-slot="bottom"></div>
+</main>
+<footer><a href="admin.html">لوحة تحكم الموقع</a></footer>
+<script src="ads.config.js"></script><script src="ads.js"></script><script src="cms.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const f=x=>Number(x).toLocaleString("ar-EG",{maximumFractionDigits:2});
+function calc(){
+  const a=Math.max(0,parseFloat($("amount").value)||0);
+  const d=Math.max(0,parseFloat($("down").value)||0);
+  const r=Math.max(0,parseFloat($("rate").value)||0)/100/12;
+  const n=Math.floor(parseFloat($("months").value)||0);
+  if(!a||!n){$("out").innerHTML='<p class="note">اكتب مبلغ التمويل والمدة.</p>';return}
+  const P=Math.max(0,a-d);
+  const m=r>0?P*r/(1-Math.pow(1+r,-n)):P/n;
+  const total=m*n, interest=total-P;
+  $("out").innerHTML=
+   '<div><span>القسط الشهري</span><b>'+f(m)+'</b></div>'+
+   '<div><span>المبلغ الممول بعد الدفعة الأولى</span><b>'+f(P)+'</b></div>'+
+   '<div><span>إجمالي ما هتدفعه</span><b>'+f(total)+'</b></div>'+
+   '<div><span>إجمالي الفائدة</span><b>'+f(interest)+'</b></div>'+
+   '<div><span>الفائدة كنسبة من المبلغ</span><b>'+f(P?(interest/P*100):0)+'%</b></div>';
+}
+$("go").onclick=calc;
+$("clr").onclick=()=>{["amount","down","rate","months"].forEach(i=>$(i).value="");$("out").innerHTML='<p class="note">اكتب الأرقام واضغط احسب.</p>'};
+
+</script></body></html>
